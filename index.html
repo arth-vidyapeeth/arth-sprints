@@ -257,7 +257,7 @@ function updGate(){
   b.textContent=a&&q&&c?'Submit & Claim Champion Card':'Complete All 3 Tasks to Submit';
 }
 function openGate(d){gateD=d;$('gateDesc').textContent=`Enter Day ${d-1} secret key to unlock Day ${d}.`;$('gateKey').value='';$('gateErr').classList.add('hidden');$('gateModal').classList.remove('hidden')}
-$('loginForm').onsubmit=e=>{e.preventDefault();const en=$('enr').value.trim().toUpperCase(),tc=$('tic').value.trim().toUpperCase(),m=S.roster.find(r=>r.enrollment.toUpperCase()===en&&(r.hallTicket||r.ticket||'').toUpperCase()===tc;if(!m){$('loginErr').textContent='Invalid Enrollment or Hall Ticket.';$('loginErr').classList.remove('hidden');return}$('loginErr').classList.add('hidden');S.cur=m;save();show()};
+$('loginForm').onsubmit=e=>{e.preventDefault();const en=$('enr').value.trim().toUpperCase(),tc=$('tic').value.trim().toUpperCase(),m=S.roster.find(r=>r.enrollment.toUpperCase()===en&&(r.hallTicket||r.ticket||'').toUpperCase()===tc);if(!m){$('loginErr').textContent='Invalid Enrollment or Hall Ticket.';$('loginErr').classList.remove('hidden');return}$('loginErr').classList.add('hidden');S.cur=m;save();show()};
 $('outBtn').onclick=()=>{S.cur=null;save();show()};
 $('closeDay').onclick=()=>$('dayModal').classList.add('hidden');
 $('chkAudio').onchange=updGate;$('chkCopy').onchange=updGate;
