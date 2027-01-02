@@ -709,6 +709,7 @@ show();
   setInterval(() => {
     addDoubtBox();
     addTeacherWidgets();
+    addToppersBox();
     const tp = document.getElementById('tPanel');
     if (tp) {
       const isHidden = tp.classList.contains('hidden');
@@ -734,6 +735,80 @@ show();
   document.getElementById('kpiAvg').textContent = `${avg} / 100`;
   document.getElementById('kpiTop').textContent = top ? `${top.name} (${top.score})` : '—';
   document.getElementById('kpiRisk').textContent = risk;
+}
+const TOPPERS_API = 'YOUR_APPS_SCRIPT_URL?action=toppers';
+let allToppers = [];
+
+function addToppersBox() {
+  if (document.getElementById('topperBox')) return;
+  const sp = document.getElementById('sPanel');
+  if (!sp) return;
+
+  const box = document.createElement('div');
+  box.id = 'topperBox';
+  box.className = 'mb-4 p-3 rounded-xl bg-zinc-900 border border-amber-500/40';
+  box.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span class="text-sm font-bold text-amber-400">🏆 Today's Toppers</span>
+      <select id="topperDaySelect" class="bg-zinc-800 text-xs text-white px-2 py-1 rounded border border-zinc-700">
+        <option value="">Latest Test</option>
+      </select>
+    </div>
+    <div id="topperList" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-zinc-200">
+      Loading toppers...
+    </div>
+  `;
+  sp.prepend(box);
+  loadToppers();
+}
+
+async function loadToppers() {
+  const listEl = document.getElementById('topperList');
+  const selEl = document.getElementById('topperDaySelect');
+  if (!listEl || !selEl) return;
+
+  try {
+    const res = await fetch(TOPPERS_API);
+    allToppers = await res.json();
+    if (!allToppers.length) {
+      listEl.innerHTML = '<div class="text-zinc-400 col-span-3">Abhi marks upload nahi hue hain.</div>';
+      return;
+    }
+
+    const uniqueTests = [...new Map(allToppers.map(x => [`${x.day}|${x.test}`, x])).values()]
+      .sort((a, b) => b.day - a.day);
+
+    selEl.innerHTML = uniqueTests
+      .map(t => `<option value="${t.day}|${t.test}">Day ${t.day} — ${t.test}</option>`)
+      .join('');
+
+    selEl.onchange = () => renderToppers(selEl.value);
+    renderToppers(selEl.value);
+  } catch (e) {
+    listEl.innerHTML = '<div class="text-zinc-400 col-span-3">Toppers load nahi ho paye.</div>';
+  }
+}
+
+function renderToppers(key) {
+  const [day, test] = key.split('|');
+  const filtered = allToppers
+    .filter(x => String(x.day) === day && x.test === test)
+    .sort((a, b) => b.marks - a.marks)
+    .slice(0, 3);
+
+  const medals = ['🥇 #1', '🥈 #2', '🥉 #3'];
+  document.getElementById('topperList').innerHTML = filtered.length
+    ? filtered.map((s, i) => `
+        <div class="p-2.5 rounded-lg bg-zinc-800/80 border border-zinc-700 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold text-amber-400">${medals[i]}</div>
+            <div class="font-semibold text-white">${s.name}</div>
+            <div class="text-[10px] text-zinc-400">${s.ht}</div>
+          </div>
+          <div class="text-base font-bold text-emerald-400">${s.marks}/80</div>
+        </div>
+      `).join('')
+    : '<div class="text-zinc-400 col-span-3">Is test ke marks pending hain.</div>';
 }
 
 </script>
